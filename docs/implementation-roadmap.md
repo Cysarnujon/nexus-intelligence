@@ -8,7 +8,8 @@ Este roteiro evolui a base existente sem reescrever o projeto nem alterar o APK 
 - [x] Testes automatizados e CI.
 - [x] Documentar camadas, perfis de recursos e critérios de integração.
 - [ ] Introduzir interfaces internas de provider sem quebrar o contrato atual.
-- [ ] Definir configuração central validada e respostas de diagnóstico sem expor segredos.
+- [x] Definir configuração de acesso e respostas de diagnóstico sem expor segredos.
+- [x] Proteger rotas com autenticação HTTP Basic opcional e limite local de mensagens.
 
 **Aceite:** testes existentes continuam passando; o perfil mínimo não instala runtimes, pesos ou dependências opcionais.
 

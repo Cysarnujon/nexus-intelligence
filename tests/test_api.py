@@ -103,3 +103,32 @@ def test_provider_parses_openai_compatible_response(monkeypatch):
     result = asyncio.run(provider.generate("Oi"))
 
     assert result == {"reply": "Olá do modelo!", "model": "modelo-teste"}
+
+
+def test_demo_mode_is_explicit_and_returns_simulated_reply(monkeypatch):
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.delenv("MODEL_CHAT_COMPLETIONS_URL", raising=False)
+    monkeypatch.delenv("MODEL_NAME", raising=False)
+
+    status = client.get("/v1/status")
+    assert status.status_code == 200
+    assert status.json()["mode"] == "demo"
+
+    response = client.post("/v1/chat", json={"message": "Quero testar o Nexus"})
+    assert response.status_code == 200
+    assert response.json()["model"] == "nexus-demo (simulado)"
+    assert "resposta é simulada" in response.json()["reply"]
+    assert "Quero testar o Nexus" in response.json()["reply"]
+
+
+def test_demo_mode_does_not_hide_real_model_service_errors(monkeypatch):
+    async def failing_model(_message: str):
+        raise main.ModelServiceError("Servidor indisponível.")
+
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setenv("MODEL_CHAT_COMPLETIONS_URL", "http://model.example/v1/chat/completions")
+    monkeypatch.setenv("MODEL_NAME", "modelo-teste")
+    monkeypatch.setattr(main, "generate_reply", failing_model)
+
+    response = client.post("/v1/chat", json={"message": "Teste"})
+    assert response.status_code == 502

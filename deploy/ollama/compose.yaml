@@ -12,6 +12,8 @@ services:
     profiles: ["setup"]
     volumes:
       - ollama-data:/root/.ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
     entrypoint: ["ollama"]
     command: ["pull", "${OLLAMA_MODEL:-qwen3:0.6b}"]
     depends_on:

@@ -139,4 +139,4 @@ def test_demo_page_is_served():
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     assert "Nexus Intelligence" in response.text
-    assert "MODO DE DEMONSTRAÇÃO" in response.text
+    assert "Ambiente de demonstração." in response.text

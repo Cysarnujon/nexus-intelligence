@@ -132,3 +132,11 @@ def test_demo_mode_does_not_hide_real_model_service_errors(monkeypatch):
 
     response = client.post("/v1/chat", json={"message": "Teste"})
     assert response.status_code == 502
+
+
+def test_demo_page_is_served():
+    response = client.get("/demo")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Nexus Intelligence" in response.text
+    assert "MODO DE DEMONSTRAÇÃO" in response.text

@@ -1,4 +1,5 @@
 import asyncio
+import base64
 
 from fastapi.testclient import TestClient
 
@@ -140,3 +141,45 @@ def test_demo_page_is_served():
     assert "text/html" in response.headers["content-type"]
     assert "Nexus Intelligence" in response.text
     assert "Ambiente de demonstração." in response.text
+
+
+
+def test_health_remains_public_when_auth_is_required(monkeypatch):
+    monkeypatch.setenv("REQUIRE_AUTH", "true")
+    monkeypatch.delenv("ACCESS_USERNAME", raising=False)
+    monkeypatch.delenv("ACCESS_PASSWORD", raising=False)
+    response = client.get("/health")
+    assert response.status_code == 200
+
+
+def test_auth_fails_closed_when_credentials_are_missing(monkeypatch):
+    monkeypatch.setenv("REQUIRE_AUTH", "true")
+    monkeypatch.delenv("ACCESS_USERNAME", raising=False)
+    monkeypatch.delenv("ACCESS_PASSWORD", raising=False)
+    response = client.get("/demo")
+    assert response.status_code == 503
+
+
+def test_auth_requires_valid_basic_credentials(monkeypatch):
+    monkeypatch.setenv("REQUIRE_AUTH", "true")
+    monkeypatch.setenv("ACCESS_USERNAME", "demo-user")
+    monkeypatch.setenv("ACCESS_PASSWORD", "correct-horse")
+    denied = client.get("/v1/status")
+    assert denied.status_code == 401
+    token = base64.b64encode(b"demo-user:correct-horse").decode("ascii")
+    allowed = client.get("/v1/status", headers={"Authorization": f"Basic {token}"})
+    assert allowed.status_code == 200
+
+
+def test_chat_rate_limit_returns_retry_after(monkeypatch):
+    from app import main as app_main
+
+    app_main._chat_requests.clear()
+    monkeypatch.setenv("REQUIRE_AUTH", "false")
+    monkeypatch.setenv("DEMO_MODE", "true")
+    recent = app_main._chat_requests.setdefault("testclient", __import__("collections").deque())
+    recent.extend([__import__("time").monotonic()] * app_main._CHAT_MAX_REQUESTS)
+    response = client.post("/v1/chat", json={"message": "Teste"})
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == "60"
+    app_main._chat_requests.clear()

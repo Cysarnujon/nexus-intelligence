@@ -49,3 +49,8 @@ O provider usa um protocolo compatível; isso não significa que um modelo estej
 - Não exponha o backend publicamente sem autenticação, limites de uso e HTTPS.
 - Use apenas modelos e pesos cuja licença permita o uso pretendido.
 - Ações externas de agentes exigirão autorização explícita.
+
+
+## Modo de demonstração
+
+O backend oferece um modo opcional controlado por `DEMO_MODE=true`. Quando não há endpoint/modelo configurado, o chat devolve uma resposta fixa que ecoa a mensagem e identifica explicitamente que é simulada. `GET /v1/status` informa se há modelo configurado, modo demo ou ausência de configuração. O modo fica desligado por padrão e não mascara falhas de um modelo já configurado.

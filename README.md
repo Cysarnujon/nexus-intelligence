@@ -1,38 +1,62 @@
 # Nexus Intelligence
 
-Plataforma independente de inteligência artificial baseada em modelos de pesos abertos, memória própria, agentes e ferramentas.
+Plataforma modular de inteligência artificial baseada em modelos de pesos abertos, com evolução planejada para memória, conhecimento, agentes e ferramentas. O projeto permanece separado do APK Nexus principal.
 
 ## Objetivo
-Construir uma plataforma modular que possa executar modelos abertos em infraestrutura controlada, mantendo o Nexus APK como cliente independente para uma integração futura.
+
+Construir uma plataforma que possa usar diferentes runtimes e modelos sem dependência obrigatória de APIs comerciais. O APK será um cliente; modelos, credenciais e dados permanecerão no backend/servidor.
 
 ## Princípios
-- **Independência:** evitar dependência obrigatória de APIs comerciais de modelos.
-- **Segurança:** segredos somente no backend; nunca incluir chaves no aplicativo Android ou no Git.
-- **Modularidade:** separar API, modelos, memória, agentes e ferramentas.
-- **Evolução gradual:** validar cada etapa antes de adicionar complexidade.
-- **Transparência:** documentar limitações, custos e licenças dos modelos utilizados.
 
-## Estrutura inicial
-```text
-backend/
-  app/
-  agents/
-  memory/
-  tools/
-config/
-docs/
-tests/
-```
+- **Núcleo leve:** manter FastAPI e o adaptador atual como base.
+- **Módulos opcionais:** adicionar runtime, memória vetorial, RAG e agentes somente quando necessários.
+- **Segurança:** segredos apenas no backend; nunca incluir chaves no APK ou no Git.
+- **Evolução gradual:** validar cada etapa antes de adicionar complexidade.
+- **Transparência:** documentar limitações, custos e licenças do código e dos modelos.
 
 ## Estado atual
-Fundação inicial do projeto. Nesta etapa existe apenas um endpoint de verificação da API; ainda não há modelo de IA conectado, memória persistente ou agentes.
+
+Já existe:
+- API FastAPI com `GET /`, `GET /health` e `POST /v1/chat`.
+- Adaptador HTTP para endpoint compatível com OpenAI Chat Completions.
+- Testes automatizados básicos e GitHub Actions.
+- Configuração de implantação de referência com Docker/vLLM, ainda não executada em GPU real.
+- Notebook experimental para testar um modelo em ambiente temporário.
+
+Ainda não existe:
+- Modelo conectado e hospedado permanentemente pelo projeto.
+- Memória persistente, RAG ou agentes implementados.
+- Autenticação completa de usuários, rate limiting ou painel administrativo.
+- Integração com o APK Nexus.
+
+## Arquitetura modular
+
+A API é o núcleo. Os componentes abaixo são candidatos opcionais, não dependências obrigatórias instaladas em conjunto:
+
+| Necessidade | Opção candidata |
+|---|---|
+| Runtime de modelo | Ollama ou llama.cpp |
+| Memória semântica | Chroma |
+| Ingestão e RAG | LlamaIndex |
+| Orquestração de agentes | LangGraph |
+
+A escolha será feita por fase, após revisar licenças, compatibilidade, manutenção, consumo e testes. Não baixar pesos de modelos durante a instalação do backend nem nos testes de CI.
+
+## Documentação
+
+- [Arquitetura modular](docs/modular-architecture.md)
+- [Perfis de recursos e execução](docs/resource-profiles.md)
+- [Roteiro de implementação e critérios de aceite](docs/implementation-roadmap.md)
+- [Arquitetura inicial e configuração do modelo](docs/architecture.md)
+- [Implantação de referência com vLLM](deploy/vllm/README.md)
 
 ## Desenvolvimento
+
 Recomendado Python 3.11 ou superior.
 
 1. Crie um ambiente virtual.
 2. Instale as dependências de `backend/requirements.txt`.
-3. Copie `.env.example` para `.env`.
+3. Configure as variáveis necessárias no ambiente do backend.
 4. Execute a partir da pasta `backend`:
 
 ```bash
@@ -41,8 +65,10 @@ uvicorn app.main:app --reload
 
 A documentação interativa ficará disponível em `/docs`.
 
-## Segurança
-Não publique arquivos `.env`, tokens, senhas ou chaves privadas. O arquivo `.env.example` contém apenas valores demonstrativos.
+## Custos e disponibilidade
 
-## Licenças
-As licenças do código e de cada modelo de IA serão verificadas antes de incorporar dependências ou pesos ao projeto.
+O código e bibliotecas open source podem ser usados sem taxa de licença, respeitando suas licenças. Isso não torna gratuitos ou ilimitados GPU, servidores, energia, armazenamento, tráfego ou disponibilidade contínua. Ambientes gratuitos possuem cotas e sessões limitadas. Nenhum serviço pago deve ser contratado ou iniciado sem autorização explícita.
+
+## Segurança
+
+Não publique arquivos `.env`, tokens, senhas ou chaves privadas. Não exponha a API publicamente sem HTTPS, autenticação, limites de uso, monitoramento e proteção contra abuso. Ações de agentes deverão exigir permissões explícitas e confirmação humana quando forem externas ou sensíveis.

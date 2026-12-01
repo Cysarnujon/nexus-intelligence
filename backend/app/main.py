@@ -1,6 +1,8 @@
 """HTTP API for Nexus Intelligence."""
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from pathlib import Path
 from pydantic import BaseModel, Field
 
 from app.model_client import (
@@ -24,6 +26,13 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     model: str
+
+
+@app.get("/demo", include_in_schema=False)
+async def demo_page() -> FileResponse:
+    """Serve the browser-based demo chat from the same API origin."""
+    page = Path(__file__).parent / "static" / "index.html"
+    return FileResponse(page, media_type="text/html; charset=utf-8")
 
 
 @app.get("/", tags=["system"])

@@ -26,7 +26,8 @@ Já existe:
 Ainda não existe:
 - Modelo conectado e hospedado permanentemente pelo projeto.
 - Memória persistente, RAG ou agentes implementados.
-- Autenticação completa de usuários, rate limiting ou painel administrativo.
+- Autenticação básica por ambiente e limite local por IP no endpoint de chat.
+- Autenticação multiusuário, rate limit compartilhado e painel administrativo.
 - Integração com o APK Nexus.
 
 ## Arquitetura modular
@@ -99,3 +100,16 @@ DEMO_MODE=true uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Em seguida, abra `http://127.0.0.1:8000/demo`. A página é servida pelo próprio FastAPI; não é um site público hospedado automaticamente. Para acesso externo seguro será necessária uma implantação com HTTPS e autenticação.
+
+
+## Publicação da demonstração no Render
+
+O arquivo `render.yaml` prepara um serviço gratuito de demonstração, com `DEMO_MODE=true`, autenticação obrigatória e verificação de saúde. Para publicar:
+
+1. No Render, crie um novo Blueprint e conecte este repositório.
+2. Antes de liberar o serviço, defina `ACCESS_USERNAME` e `ACCESS_PASSWORD` como variáveis secretas no painel.
+3. Gere uma senha longa e exclusiva. Não a coloque no Git nem no APK.
+4. O endpoint `/health` fica público para a verificação da plataforma; as demais rotas exigem HTTP Basic.
+5. A rota `POST /v1/chat` tem limite local de 20 requisições por minuto por IP e processo.
+
+**Limitações:** o limite é por processo e não substitui um gateway de proteção compartilhado em implantações com múltiplas instâncias. O plano gratuito pode suspender o serviço após inatividade, e a primeira abertura pode demorar. O armazenamento do serviço gratuito não deve ser usado como memória persistente. Esta implantação é apenas uma demonstração simulada; não hospeda um modelo de IA.

@@ -3,12 +3,17 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from app.model_client import ModelNotConfiguredError, ModelServiceError, generate_reply
+from app.model_client import (
+    ModelNotConfiguredError,
+    ModelServiceError,
+    Settings,
+    generate_reply,
+)
 
 app = FastAPI(
     title="Nexus Intelligence API",
     description="Backend independente para a plataforma Nexus Intelligence.",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 
@@ -25,8 +30,8 @@ class ChatResponse(BaseModel):
 async def root() -> dict[str, str]:
     return {
         "name": "Nexus Intelligence",
-        "status": "model-adapter-ready",
-        "message": "API disponível. Configure um servidor compatível para habilitar respostas.",
+        "status": "demo-or-model-ready",
+        "message": "API disponível. Consulte /v1/status para verificar o modo de execução.",
     }
 
 
@@ -35,11 +40,35 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/v1/status", tags=["system"])
+async def runtime_status() -> dict[str, str]:
+    settings = Settings()
+    if settings.model_chat_completions_url.strip() and settings.model_name.strip():
+        mode = "real-model-configured"
+        description = "Um endpoint de modelo está configurado."
+    elif settings.demo_mode:
+        mode = "demo"
+        description = "Respostas simuladas estão habilitadas; nenhum modelo será executado."
+    else:
+        mode = "not-configured"
+        description = "Configure um modelo ou habilite DEMO_MODE para testar a API."
+    return {"mode": mode, "description": description}
+
+
 @app.post("/v1/chat", response_model=ChatResponse, tags=["chat"])
 async def chat(payload: ChatRequest) -> ChatResponse:
     try:
         result = await generate_reply(payload.message)
     except ModelNotConfiguredError as exc:
+        if Settings().demo_mode:
+            return ChatResponse(
+                reply=(
+                    " [MODO DE DEMONSTRAÇÃO] Recebi sua mensagem: "
+                    f"\"{payload.message}\". Esta resposta é simulada para testar "
+                    "o funcionamento do chat; ainda não foi gerada por um modelo de IA."
+                ).strip(),
+                model="nexus-demo (simulado)",
+            )
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except ModelServiceError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc

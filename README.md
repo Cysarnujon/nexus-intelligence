@@ -73,3 +73,16 @@ O código e bibliotecas open source podem ser usados sem taxa de licença, respe
 ## Segurança
 
 Não publique arquivos `.env`, tokens, senhas ou chaves privadas. Não exponha a API publicamente sem HTTPS, autenticação, limites de uso, monitoramento e proteção contra abuso. Ações de agentes deverão exigir permissões explícitas e confirmação humana quando forem externas ou sensíveis.
+
+
+## Modo de demonstração (sem baixar modelo)
+
+É possível testar a API e o fluxo de conversa sem instalar Ollama nem baixar pesos. Habilite explicitamente a variável `DEMO_MODE=true` no ambiente do backend e inicie a API normalmente:
+
+```bash
+DEMO_MODE=true uvicorn app.main:app --reload
+```
+
+Consulte `GET /v1/status` para ver o modo ativo e envie uma mensagem para `POST /v1/chat`. O retorno identifica claramente `nexus-demo (simulado)` e informa que a resposta não veio de um modelo de IA. O modo de demonstração não simula inteligência real nem substitui o teste com um modelo conectado.
+
+Por segurança, `DEMO_MODE` é falso por padrão. Se um modelo estiver configurado mas falhar, a API informa o erro em vez de esconder a falha usando uma resposta simulada. Esse modo não altera nem exige atualização do APK.

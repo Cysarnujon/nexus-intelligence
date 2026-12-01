@@ -86,14 +86,14 @@ class MemoryStore:
             ).all()
             return [{"role": row.role, "content": row.content} for row in reversed(rows)]
 
-    def get_messages(self, owner_id: str, conversation_id: str) -> list[dict[str, str]]:
+    def get_messages(self, owner_id: str, conversation_id: str, limit: int = 200) -> list[dict[str, str]]:
         with self.sessions() as session:
             rows = session.scalars(
                 select(Message).join(Conversation, Conversation.id == Message.conversation_id)
                 .where(Conversation.id == conversation_id, Conversation.owner_id == owner_id)
-                .order_by(Message.id.asc())
+                .order_by(Message.id.desc()).limit(limit)
             ).all()
-            return [{"role": row.role, "content": row.content, "model": row.model, "created_at": row.created_at.isoformat()} for row in rows]
+            return [{"role": row.role, "content": row.content, "model": row.model, "created_at": row.created_at.isoformat()} for row in reversed(rows)]
 
     def append_turn(self, owner_id: str, conversation_id: str, user_message: str, assistant_reply: str, model: str) -> None:
         now = self._now()

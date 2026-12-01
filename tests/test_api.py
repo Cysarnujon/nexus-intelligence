@@ -164,6 +164,23 @@ def test_memory_conversation_round_trip(monkeypatch, tmp_path):
     assert client.get(f"/v1/conversations/{conversation_id}/messages").status_code == 404
     main._memory_store_for_url.cache_clear()
 
+def test_memory_model_failure_does_not_create_empty_conversation(monkeypatch, tmp_path):
+    database_path = tmp_path / "nexus-memory-failure.db"
+    monkeypatch.setenv("MEMORY_ENABLED", "true")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{database_path.as_posix()}")
+    monkeypatch.setenv("REQUIRE_AUTH", "false")
+    main._memory_store_for_url.cache_clear()
+
+    async def failing_model(message: str, history=None):
+        raise main.ModelServiceError("Modelo temporariamente indisponível.")
+
+    monkeypatch.setattr(main, "generate_reply", failing_model)
+    response = client.post("/v1/chat", json={"message": "Não salve esta conversa vazia."})
+    assert response.status_code == 502
+    assert client.get("/v1/conversations").json() == []
+    main._memory_store_for_url.cache_clear()
+
+
 def test_memory_conversations_are_isolated_by_authenticated_user(monkeypatch, tmp_path):
     database_path = tmp_path / "nexus-isolation.db"
     monkeypatch.setenv("MEMORY_ENABLED", "true")

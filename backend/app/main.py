@@ -144,9 +144,7 @@ async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
             conversation_id = str(payload.conversation_id)
             if not store.owns_conversation(owner_id, conversation_id):
                 raise HTTPException(status_code=404, detail="Conversa não encontrada.")
-        else:
-            conversation_id = store.create_conversation(owner_id, payload.message)
-        history = store.get_context(owner_id, conversation_id, settings.memory_context_messages)
+        history = store.get_context(owner_id, conversation_id, settings.memory_context_messages) if conversation_id else []
     try:
         result = await generate_reply(payload.message, history=history) if store is not None else await generate_reply(payload.message)
     except ModelNotConfiguredError as exc:
@@ -159,8 +157,10 @@ async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     else:
         reply, model = result["reply"], result["model"]
-    if store is not None and conversation_id is not None:
+    if store is not None:
         try:
+            if conversation_id is None:
+                conversation_id = store.create_conversation(owner_id, payload.message)
             store.append_turn(owner_id, conversation_id, payload.message, reply, model)
         except Exception:
             raise HTTPException(status_code=503, detail="A resposta foi gerada, mas não foi possível salvar a conversa. Tente novamente.") from None

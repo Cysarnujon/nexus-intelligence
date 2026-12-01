@@ -20,7 +20,7 @@ Já existe:
 - API FastAPI com `GET /`, `GET /health` e `POST /v1/chat`.
 - Adaptador HTTP para endpoint compatível com OpenAI Chat Completions.
 - Testes automatizados básicos e GitHub Actions.
-- Configuração de implantação de referência com Docker/vLLM, ainda não executada em GPU real.
+- Configurações opcionais de implantação com Docker/Ollama (CPU) e Docker/vLLM (GPU), ainda não executadas em hardware real.
 - Notebook experimental para testar um modelo em ambiente temporário.
 
 Ainda não existe:
@@ -48,7 +48,8 @@ A escolha será feita por fase, após revisar licenças, compatibilidade, manute
 - [Perfis de recursos e execução](docs/resource-profiles.md)
 - [Roteiro de implementação e critérios de aceite](docs/implementation-roadmap.md)
 - [Arquitetura inicial e configuração do modelo](docs/architecture.md)
-- [Implantação de referência com vLLM](deploy/vllm/README.md)
+- [Implantação opcional com Ollama (CPU)](deploy/ollama/README.md)
+- [Implantação de referência com vLLM (GPU)](deploy/vllm/README.md)
 
 ## Desenvolvimento
 

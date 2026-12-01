@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     model_api_key: str = ""
     model_timeout_seconds: float = Field(default=60, gt=0, le=300)
     demo_mode: bool = False
+    require_auth: bool = False
+    access_username: str = ""
+    access_password: str = ""
 
 
 class OpenAICompatibleProvider:

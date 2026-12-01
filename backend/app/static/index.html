@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d18">
-<title>Nexus Intelligence — Demonstração</title>
+<title>Nexus Intelligence — Chat</title>
 <style>
 :root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#27364d;--text:#edf3ff;--muted:#9aabc3;--accent:#79a7ff;--green:#54d6a0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1c3152 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;flex-direction:column}
@@ -29,18 +29,18 @@ footer{padding:16px;text-align:center;color:var(--muted);font-size:12px}
 <header><div class="brand"><div class="mark">N</div><span>Nexus Intelligence</span></div><div class="status" id="status">Verificando…</div></header>
 <main>
 <section class="intro"><h1>Seu espaço de conversa</h1><p>Experimente a API Nexus diretamente pelo navegador.</p></section>
-<div class="notice"><span>ⓘ</span><span><strong>Ambiente de demonstração.</strong> As respostas são simuladas quando nenhum modelo real está conectado. Este teste não representa a capacidade de uma IA real.</span></div>
+<div class="notice" id="notice" role="status" aria-live="polite"><span>ⓘ</span><span id="noticeText"><strong>Verificando configuração.</strong> Aguarde enquanto consultamos o backend.</span></div>
 <section class="chat" aria-label="Chat de demonstração">
 <div class="chathead"><strong>Assistente Nexus</strong><span id="mode">Conectando à API…</span></div>
-<div class="messages" id="messages" aria-live="polite"><div class="msg bot"><div class="meta">NEXUS</div>Olá! Sou o Nexus em modo de demonstração. Envie uma mensagem para testar a comunicação com a API.</div></div>
+<div class="messages" id="messages" aria-live="polite"><div class="msg bot"><div class="meta">NEXUS</div>Olá! Sou o Nexus. Envie uma mensagem para iniciar uma conversa.</div></div>
 <form class="composer" id="form"><textarea id="input" maxlength="12000" placeholder="Escreva sua mensagem…" aria-label="Sua mensagem" required></textarea><button id="send" type="submit">Enviar</button></form>
 </section>
 </main>
-<footer>Projeto independente • Nexus Intelligence • Modo de teste</footer>
+<footer>Projeto independente • Nexus Intelligence</footer>
 <script>
-const statusEl=document.getElementById('status'),modeEl=document.getElementById('mode'),messages=document.getElementById('messages'),form=document.getElementById('form'),input=document.getElementById('input'),send=document.getElementById('send');
+const statusEl=document.getElementById('status'),modeEl=document.getElementById('mode'),noticeText=document.getElementById('noticeText'),messages=document.getElementById('messages'),form=document.getElementById('form'),input=document.getElementById('input'),send=document.getElementById('send');
 function addMessage(text,who,label){const item=document.createElement('div');item.className='msg '+who;const meta=document.createElement('div');meta.className='meta';meta.textContent=label;const body=document.createElement('div');body.textContent=text;item.append(meta,body);messages.append(item);messages.scrollTop=messages.scrollHeight}
-async function checkStatus(){try{const r=await fetch('/v1/status');if(!r.ok)throw Error('status');const d=await r.json();if(d.mode==='demo'){statusEl.textContent='● Demo ativo';modeEl.textContent='Respostas simuladas'}else if(d.mode==='real-model-configured'){statusEl.textContent='● Modelo configurado';modeEl.textContent='Modelo conectado (configurado)'}else{statusEl.textContent='● API online';modeEl.textContent='Modelo ainda não configurado'} }catch(e){statusEl.textContent='API indisponível';modeEl.textContent='Não foi possível conectar'}}
+async function checkStatus(){try{const r=await fetch('/v1/status');if(!r.ok)throw Error('status');const d=await r.json();if(d.mode==='demo'){statusEl.textContent='● Demo ativo';modeEl.textContent='Respostas simuladas';noticeText.innerHTML='<strong>Modo de demonstração.</strong> As respostas são simuladas e não são geradas por um modelo de IA.'}else if(d.mode==='real-model-configured'){statusEl.textContent='● Modelo configurado';modeEl.textContent='Modelo configurado • conexão testada ao enviar';noticeText.innerHTML='<strong>Modelo de IA configurado.</strong> O backend tentará gerar respostas pelo provedor selecionado. A conexão será confirmada a cada mensagem; eventuais falhas aparecerão no chat.'}else{statusEl.textContent='● API online';modeEl.textContent='Modelo ainda não configurado';noticeText.innerHTML='<strong>Nenhum modelo configurado.</strong> O administrador precisa configurar um provedor de IA antes de usar o chat.'} }catch(e){statusEl.textContent='API indisponível';modeEl.textContent='Não foi possível conectar';noticeText.innerHTML='<strong>Não foi possível verificar a configuração.</strong> Confira a conexão com o servidor e tente atualizar a página.'}}
 form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;addMessage(message,'user','VOCÊ');input.value='';send.disabled=true;send.textContent='…';try{const r=await fetch('/v1/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Falha ao enviar mensagem');addMessage(d.reply,'bot',d.model||'NEXUS')}catch(err){addMessage('Não consegui falar com a API: '+err.message,'bot','ERRO')}finally{send.disabled=false;send.textContent='Enviar';input.focus()}});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
 checkStatus();

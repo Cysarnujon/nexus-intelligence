@@ -54,3 +54,8 @@ O provider usa um protocolo compatível; isso não significa que um modelo estej
 ## Modo de demonstração
 
 O backend oferece um modo opcional controlado por `DEMO_MODE=true`. Quando não há endpoint/modelo configurado, o chat devolve uma resposta fixa que ecoa a mensagem e identifica explicitamente que é simulada. `GET /v1/status` informa se há modelo configurado, modo demo ou ausência de configuração. O modo fica desligado por padrão e não mascara falhas de um modelo já configurado.
+
+
+## Interface web de demonstração
+
+A página estática `backend/app/static/index.html` é servida pelo FastAPI em `GET /demo`. O navegador chama `GET /v1/status` e `POST /v1/chat` na mesma origem, sem CORS, Node ou dependências adicionais de frontend. O modo demo permanece explicitamente identificado como simulado.

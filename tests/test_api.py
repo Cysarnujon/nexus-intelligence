@@ -1,6 +1,13 @@
+import asyncio
+
 from fastapi.testclient import TestClient
 
 from app import main
+from app.model_client import (
+    ModelNotConfiguredError,
+    OpenAICompatibleProvider,
+    Settings,
+)
 
 
 client = TestClient(main.app)
@@ -47,3 +54,52 @@ def test_chat_reports_missing_model_configuration(monkeypatch):
 
     assert response.status_code == 503
     assert "não configurado" in response.json()["detail"].lower()
+
+
+def test_provider_requires_endpoint_and_model():
+    provider = OpenAICompatibleProvider(settings=Settings())
+
+    try:
+        asyncio.run(provider.generate("Teste"))
+    except ModelNotConfiguredError as exc:
+        assert "MODEL_CHAT_COMPLETIONS_URL" in str(exc)
+    else:
+        raise AssertionError("Provider deveria rejeitar configuração ausente.")
+
+
+def test_provider_parses_openai_compatible_response(monkeypatch):
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"choices": [{"message": {"content": "  Olá do modelo!  "}}]}
+
+    class FakeAsyncClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def post(self, url, headers, json):
+            assert url == "https://model.example/v1/chat/completions"
+            assert headers["Authorization"] == "Bearer test-secret"
+            assert json["model"] == "modelo-teste"
+            assert json["messages"][0]["content"] == "Oi"
+            return FakeResponse()
+
+    monkeypatch.setattr("app.model_client.httpx.AsyncClient", FakeAsyncClient)
+    settings = Settings(
+        model_chat_completions_url="https://model.example/v1/chat/completions",
+        model_name="modelo-teste",
+        model_api_key="test-secret",
+    )
+    provider = OpenAICompatibleProvider(settings=settings)
+
+    result = asyncio.run(provider.generate("Oi"))
+
+    assert result == {"reply": "Olá do modelo!", "model": "modelo-teste"}

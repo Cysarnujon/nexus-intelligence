@@ -70,3 +70,24 @@ As portas são publicadas apenas em `127.0.0.1`. Não altere para `0.0.0.0` nem 
 - O download dos pesos e a geração real de respostas ainda precisam ser testados no equipamento hospedeiro.
 - Não inclui memória persistente, RAG, agentes ou integração com o APK.
 - CPU pode ser lenta; para acelerar, será necessário hardware compatível e configuração específica.
+
+## Teste automatizado de integração real
+
+O teste opcional verifica se o Ollama responde, se o modelo indicado está instalado e se o backend Nexus consegue devolver uma resposta real desse modelo. Ele não baixa pesos nem inicia serviços.
+
+Com Ollama e Nexus já em execução, configure as variáveis no ambiente do terminal:
+
+```bash
+export OLLAMA_BASE_URL=http://127.0.0.1:11434
+export NEXUS_INTEGRATION_BASE_URL=http://127.0.0.1:8000
+export OLLAMA_MODEL=qwen3:0.6b
+```
+
+Na raiz do repositório, execute:
+
+```bash
+python -m pip install -r backend/requirements.txt
+PYTHONPATH=backend pytest tests/test_ollama_integration.py -q
+```
+
+Sem as duas URLs configuradas, os testes de integração real ficam marcados como ignorados (skip). O GitHub Actions padrão continua executando os testes automatizados sem baixar modelos. Para executar a validação real, é necessário ter o Ollama, o modelo e a API Nexus iniciados na máquina de teste.

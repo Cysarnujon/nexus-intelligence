@@ -1,6 +1,8 @@
 import asyncio
 import base64
 
+import httpx
+
 from fastapi.testclient import TestClient
 
 from app import main
@@ -183,3 +185,47 @@ def test_chat_rate_limit_returns_retry_after(monkeypatch):
     assert response.status_code == 429
     assert response.headers["retry-after"] == "60"
     app_main._chat_requests.clear()
+
+
+
+def test_provider_exposes_safe_http_error_diagnostics(monkeypatch):
+    class FakeAsyncClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def post(self, url, headers, json):
+            request = httpx.Request("POST", url)
+            response = httpx.Response(
+                429,
+                json={"error": {"status": "RESOURCE_EXHAUSTED", "message": "Quota exceeded"}},
+                request=request,
+            )
+            raise httpx.HTTPStatusError(
+                "provider error", request=request, response=response
+            )
+
+    monkeypatch.setattr("app.model_client.httpx.AsyncClient", FakeAsyncClient)
+    provider = OpenAICompatibleProvider(
+        settings=Settings(
+            model_chat_completions_url="https://model.example/v1/chat/completions",
+            model_name="modelo-teste",
+            model_api_key="must-never-appear",
+        )
+    )
+
+    try:
+        asyncio.run(provider.generate("Teste"))
+    except main.ModelServiceError as exc:
+        message = str(exc)
+        assert "HTTP 429" in message
+        assert "RESOURCE_EXHAUSTED" in message
+        assert "Quota exceeded" in message
+        assert "must-never-appear" not in message
+    else:
+        raise AssertionError("Provider deveria expor o status HTTP com segurança.")

@@ -1,9 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d18">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18">
 <title>Nexus Intelligence — Chat</title>
 <style>
 :root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#27364d;--text:#edf3ff;--muted:#9aabc3;--accent:#79a7ff;--green:#54d6a0}
@@ -15,35 +13,41 @@ main{width:min(920px,100%);margin:0 auto;padding:30px 18px 20px;display:flex;fle
 .intro{text-align:center;margin:10px 0 25px}.intro h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px;letter-spacing:-.8px}.intro p{color:var(--muted);margin:0}
 .notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #65512a;background:#241e12;border-radius:13px;color:#e9d6a7;font-size:13px;margin-bottom:16px}
 .chat{border:1px solid var(--line);background:#0e1625;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:420px;flex:1;max-height:650px;box-shadow:0 20px 70px #0005}
-.chathead{padding:13px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#111b2b}.chathead strong{font-size:14px}.chathead span{font-size:12px;color:var(--muted)}
+.chathead{padding:13px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#111b2b}.chathead strong{font-size:14px}.chathead span{font-size:12px;color:var(--muted)}
+.chat-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+select,.newchat{background:#0b1321;border:1px solid var(--line);border-radius:9px;padding:7px 9px;color:var(--text);font:inherit;font-size:12px;max-width:180px}.newchat{background:#24457c;border-color:#3765a7;cursor:pointer}
 .messages{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px;flex:1}
 .msg{max-width:85%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:var(--panel2);border:1px solid #2b3d56;border-bottom-left-radius:5px}.user{align-self:flex-end;background:#24457c;border:1px solid #3765a7;border-bottom-right-radius:5px}
 .meta{font-size:10px;color:var(--muted);margin-bottom:5px}.composer{border-top:1px solid var(--line);padding:13px;display:flex;gap:10px;background:#111b2b}
 textarea{resize:none;min-height:46px;max-height:120px;flex:1;background:#0b1321;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit;outline:none}textarea:focus{border-color:var(--accent)}
-button{border:0;border-radius:12px;padding:0 18px;background:var(--accent);color:#071225;font-weight:750;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+button{border:0;border-radius:12px;padding:0 18px;background:var(--accent);color:#071225;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
 footer{padding:16px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:560px){main{padding:22px 12px 12px}.intro{margin:6px 0 18px}.chat{min-height:55vh;border-radius:14px}.msg{max-width:93%}.composer{padding:10px}button{padding:0 14px}}
-</style>
-</head>
+@media(max-width:560px){main{padding:22px 12px 12px}.intro{margin:6px 0 18px}.chat{min-height:55vh;border-radius:14px}.msg{max-width:93%}.composer{padding:10px}button{padding:0 14px}.chathead{align-items:flex-start;flex-direction:column}.chat-actions{justify-content:flex-start;width:100%}}
+</style></head>
 <body>
 <header><div class="brand"><div class="mark">N</div><span>Nexus Intelligence</span></div><div class="status" id="status">Verificando…</div></header>
 <main>
 <section class="intro"><h1>Seu espaço de conversa</h1><p>Experimente a API Nexus diretamente pelo navegador.</p></section>
 <div class="notice" id="notice" role="status" aria-live="polite"><span>ⓘ</span><span id="noticeText"><strong>Verificando configuração.</strong> Aguarde enquanto consultamos o backend.</span></div>
-<section class="chat" aria-label="Chat de demonstração">
-<div class="chathead"><strong>Assistente Nexus</strong><span id="mode">Conectando à API…</span></div>
+<section class="chat" aria-label="Chat Nexus">
+<div class="chathead"><strong>Assistente Nexus</strong><div class="chat-actions"><select id="conversationSelect" aria-label="Conversas anteriores" hidden><option value="">Conversas anteriores</option></select><button class="newchat" id="newConversation" type="button" hidden>Nova conversa</button><span id="mode">Conectando à API…</span></div></div>
 <div class="messages" id="messages" aria-live="polite"><div class="msg bot"><div class="meta">NEXUS</div>Olá! Sou o Nexus. Envie uma mensagem para iniciar uma conversa.</div></div>
 <form class="composer" id="form"><textarea id="input" maxlength="12000" placeholder="Escreva sua mensagem…" aria-label="Sua mensagem" required></textarea><button id="send" type="submit">Enviar</button></form>
-</section>
-</main>
-<footer>Projeto independente • Nexus Intelligence</footer>
+</section></main><footer>Projeto independente • Nexus Intelligence</footer>
 <script>
-const statusEl=document.getElementById('status'),modeEl=document.getElementById('mode'),noticeText=document.getElementById('noticeText'),messages=document.getElementById('messages'),form=document.getElementById('form'),input=document.getElementById('input'),send=document.getElementById('send');
+const statusEl=document.getElementById('status'),modeEl=document.getElementById('mode'),noticeText=document.getElementById('noticeText'),messages=document.getElementById('messages'),form=document.getElementById('form'),input=document.getElementById('input'),send=document.getElementById('send'),conversationSelect=document.getElementById('conversationSelect'),newConversation=document.getElementById('newConversation');
+let memoryEnabled=false,activeConversationId=null;
 function addMessage(text,who,label){const item=document.createElement('div');item.className='msg '+who;const meta=document.createElement('div');meta.className='meta';meta.textContent=label;const body=document.createElement('div');body.textContent=text;item.append(meta,body);messages.append(item);messages.scrollTop=messages.scrollHeight}
-async function checkStatus(){try{const r=await fetch('/v1/status');if(!r.ok)throw Error('status');const d=await r.json();if(d.mode==='demo'){statusEl.textContent='● Demo ativo';modeEl.textContent='Respostas simuladas';noticeText.innerHTML='<strong>Modo de demonstração.</strong> As respostas são simuladas e não são geradas por um modelo de IA.'}else if(d.mode==='real-model-configured'){statusEl.textContent='● Modelo configurado';modeEl.textContent='Modelo configurado • conexão testada ao enviar';noticeText.innerHTML='<strong>Modelo de IA configurado.</strong> O backend tentará gerar respostas pelo provedor selecionado. A conexão será confirmada a cada mensagem; eventuais falhas aparecerão no chat.'}else{statusEl.textContent='● API online';modeEl.textContent='Modelo ainda não configurado';noticeText.innerHTML='<strong>Nenhum modelo configurado.</strong> O administrador precisa configurar um provedor de IA antes de usar o chat.'} }catch(e){statusEl.textContent='API indisponível';modeEl.textContent='Não foi possível conectar';noticeText.innerHTML='<strong>Não foi possível verificar a configuração.</strong> Confira a conexão com o servidor e tente atualizar a página.'}}
-form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;addMessage(message,'user','VOCÊ');input.value='';send.disabled=true;send.textContent='…';try{const r=await fetch('/v1/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Falha ao enviar mensagem');addMessage(d.reply,'bot',d.model||'NEXUS')}catch(err){addMessage('Não consegui falar com a API: '+err.message,'bot','ERRO')}finally{send.disabled=false;send.textContent='Enviar';input.focus()}});
+function showWelcome(){messages.innerHTML='';addMessage('Olá! Sou o Nexus. Envie uma mensagem para iniciar uma conversa.','bot','NEXUS')}
+async function refreshConversations(selectedId){const r=await fetch('/v1/conversations');if(!r.ok)throw Error('Não foi possível carregar as conversas');const items=await r.json();conversationSelect.innerHTML='<option value="">Conversas anteriores</option>';for(const item of items){const option=document.createElement('option');option.value=item.id;option.textContent=item.title||'Conversa';conversationSelect.append(option)}conversationSelect.value=selectedId&&items.some(item=>item.id===selectedId)?selectedId:''}
+async function loadConversation(id){const r=await fetch('/v1/conversations/'+encodeURIComponent(id)+'/messages');if(!r.ok)throw Error('Conversa não encontrada');const data=await r.json();activeConversationId=id;localStorage.setItem('nexusConversationId',id);messages.innerHTML='';for(const item of data.messages){addMessage(item.content,item.role==='user'?'user':'bot',item.role==='user'?'VOCÊ':(item.model||'NEXUS'))}if(!data.messages.length)showWelcome();conversationSelect.value=id}
+function startNewConversation(){activeConversationId=null;localStorage.removeItem('nexusConversationId');conversationSelect.value='';showWelcome();input.focus()}
+newConversation.addEventListener('click',startNewConversation);
+conversationSelect.addEventListener('change',async()=>{if(!conversationSelect.value){startNewConversation();return}try{await loadConversation(conversationSelect.value)}catch(err){startNewConversation()}});
+async function checkStatus(){try{const r=await fetch('/v1/status');if(!r.ok)throw Error('status');const d=await r.json();if(d.mode==='demo'){statusEl.textContent='● Demo ativo';modeEl.textContent='Respostas simuladas';noticeText.innerHTML='<strong>Modo de demonstração.</strong> As respostas são simuladas e não são geradas por um modelo de IA.'}else if(d.mode==='real-model-configured'){statusEl.textContent='● Modelo configurado';modeEl.textContent='Modelo configurado';noticeText.innerHTML='<strong>Modelo de IA configurado.</strong> O backend tentará gerar respostas pelo provedor selecionado. A conexão será confirmada a cada mensagem; eventuais falhas aparecerão no chat.'}else{statusEl.textContent='● API online';modeEl.textContent='Modelo ainda não configurado';noticeText.innerHTML='<strong>Nenhum modelo configurado.</strong> O administrador precisa configurar um provedor de IA antes de usar o chat.'}
+memoryEnabled=d.memory==='configured';if(memoryEnabled){conversationSelect.hidden=false;newConversation.hidden=false;const saved=localStorage.getItem('nexusConversationId');await refreshConversations(saved);if(saved&&conversationSelect.value===saved){try{await loadConversation(saved)}catch(err){startNewConversation()}}else{startNewConversation()}modeEl.textContent+=' • memória ativa'}else{conversationSelect.hidden=true;newConversation.hidden=true;activeConversationId=null;localStorage.removeItem('nexusConversationId');if(d.memory==='needs-database')noticeText.innerHTML+='<br><strong>Memória:</strong> falta configurar o banco de dados persistente.'}
+}catch(e){statusEl.textContent='API indisponível';modeEl.textContent='Não foi possível conectar';noticeText.innerHTML='<strong>Não foi possível verificar a configuração.</strong> Confira a conexão com o servidor e tente atualizar a página.'}}
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;addMessage(message,'user','VOCÊ');input.value='';send.disabled=true;send.textContent='…';try{const payload={message};if(memoryEnabled&&activeConversationId)payload.conversation_id=activeConversationId;const r=await fetch('/v1/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.detail||'Falha ao enviar mensagem');addMessage(d.reply,'bot',d.model||'NEXUS');if(memoryEnabled&&d.conversation_id){activeConversationId=d.conversation_id;localStorage.setItem('nexusConversationId',activeConversationId);await refreshConversations(activeConversationId)}}catch(err){addMessage('Não consegui falar com a API: '+err.message,'bot','ERRO')}finally{send.disabled=false;send.textContent='Enviar';input.focus()}});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
 checkStatus();
-</script>
-</body>
-</html>
+</script></body></html>

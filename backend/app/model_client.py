@@ -68,9 +68,35 @@ class OpenAICompatibleProvider:
                 return {"reply": reply.strip(), "model": settings.model_name}
         except ModelServiceError:
             raise
-        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
+        except httpx.HTTPStatusError as exc:
+            # Return only the provider's error status/message. Never include request
+            # headers, credentials, or the submitted prompt in diagnostics.
+            response = exc.response
+            detail = f"API do modelo respondeu HTTP {response.status_code}"
+            try:
+                body = response.json()
+                error = body.get("error", {}) if isinstance(body, dict) else {}
+                provider_message = error.get("message") if isinstance(error, dict) else None
+                provider_status = error.get("status") if isinstance(error, dict) else None
+                if provider_status:
+                    detail += f" ({provider_status})"
+                if isinstance(provider_message, str) and provider_message.strip():
+                    detail += f": {provider_message.strip()[:300]}"
+            except ValueError:
+                # Do not echo arbitrary response bodies into the client.
+                pass
+            raise ModelServiceError(detail) from exc
+        except httpx.TimeoutException as exc:
             raise ModelServiceError(
-                "Não foi possível obter uma resposta do servidor de modelo. Verifique o endpoint e os logs do servidor."
+                "Tempo limite ao aguardar a API do modelo. Tente novamente em instantes."
+            ) from exc
+        except httpx.RequestError as exc:
+            raise ModelServiceError(
+                f"Falha de conexão com a API do modelo ({type(exc).__name__})."
+            ) from exc
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise ModelServiceError(
+                "A API do modelo respondeu, mas retornou um formato inesperado ou inválido."
             ) from exc
 
 

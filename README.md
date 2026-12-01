@@ -86,3 +86,16 @@ DEMO_MODE=true uvicorn app.main:app --reload
 Consulte `GET /v1/status` para ver o modo ativo e envie uma mensagem para `POST /v1/chat`. O retorno identifica claramente `nexus-demo (simulado)` e informa que a resposta não veio de um modelo de IA. O modo de demonstração não simula inteligência real nem substitui o teste com um modelo conectado.
 
 Por segurança, `DEMO_MODE` é falso por padrão. Se um modelo estiver configurado mas falhar, a API informa o erro em vez de esconder a falha usando uma resposta simulada. Esse modo não altera nem exige atualização do APK.
+
+
+## Interface de demonstração no navegador
+
+Com o backend iniciado em modo demo, abra `http://127.0.0.1:8000/demo`. A página usa a mesma origem da API, mostra o estado do serviço e permite enviar mensagens pelo navegador. Ela não precisa de Node, banco de dados, Ollama ou download de modelo.
+
+Para iniciar localmente, a partir de `backend/`:
+
+```bash
+DEMO_MODE=true uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Em seguida, abra `http://127.0.0.1:8000/demo`. A página é servida pelo próprio FastAPI; não é um site público hospedado automaticamente. Para acesso externo seguro será necessária uma implantação com HTTPS e autenticação.

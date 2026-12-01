@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>Nexus Intelligence — Demonstração</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#27364d;--text:#edf3ff;--muted:#9aabc3;--accent:#79a7ff;--green:#54d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1c3152 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 920px)/2));background:#090d18cc;position:sticky;top:0;backdrop-filter:blur(14px);z-index:2}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.2px}.mark{width:35px;height:35px;border-radius:12px;background:linear-gradient(145deg,#8bb5ff,#476bd5);display:grid;place-items:center;color:#071225;font-weight:900;font-size:20px}
+.status{font-size:12px;color:var(--green);border:1px solid #245b4a;border-radius:30px;padding:5px 10px}
+main{width:min(920px,100%);margin:0 auto;padding:30px 18px 20px;display:flex;flex-direction:column;flex:1}
+.intro{text-align:center;margin:10px 0 25px}.intro h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px;letter-spacing:-.8px}.intro p{color:var(--muted);margin:0}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #65512a;background:#241e12;border-radius:13px;color:#e9d6a7;font-size:13px;margin-bottom:16px}
+.chat{border:1px solid var(--line);background:#0e1625;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:420px;flex:1;max-height:650px;box-shadow:0 20px 70px #0005}
+.chathead{padding:13px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#111b2b}.chathead strong{font-size:14px}.chathead span{font-size:12px;color:var(--muted)}
+.messages{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px;flex:1}
+.msg{max-width:85%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:var(--panel2);border:1px solid #2b3d56;border-bottom-left-radius:5px}.user{align-self:flex-end;background:#24457c;border:1px solid #3765a7;border-bottom-right-radius:5px}
+.meta{font-size:10px;color:var(--muted);margin-bottom:5px}.composer{border-top:1px solid var(--line);padding:13px;display:flex;gap:10px;background:#111b2b}
+textarea{resize:none;min-height:46px;max-height:120px;flex:1;background:#0b1321;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit;outline:none}textarea:focus{border-color:var(--accent)}
+button{border:0;border-radius:12px;padding:0 18px;background:var(--accent);color:#071225;font-weight:750;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+footer{padding:16px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:560px){main{padding:22px 12px 12px}.intro{margin:6px 0 18px}.chat{min-height:55vh;border-radius:14px}.msg{max-width:93%}.composer{padding:10px}button{padding:0 14px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">N</div><span>Nexus Intelligence</span></div><div class="status" id="status">Verificando…</div></header>
+<main>
+<section class="intro"><h1>Seu espaço de conversa</h1><p>Experimente a API Nexus diretamente pelo navegador.</p></section>
+<div class="notice"><span>ⓘ</span><span><strong>Ambiente de demonstração.</strong> As respostas são simuladas quando nenhum modelo real está conectado. Este teste não representa a capacidade de uma IA real.</span></div>
+<section class="chat" aria-label="Chat de demonstração">
+<div class="chathead"><strong>Assistente Nexus</strong><span id="mode">Conectando à API…</span></div>
+<div class="messages" id="messages" aria-live="polite"><div class="msg bot"><div class="meta">NEXUS</div>Olá! Sou o Nexus em modo de demonstração. Envie uma mensagem para testar a comunicação com a API.</div></div>
+<form class="composer" id="form"><textarea id="input" maxlength="12000" placeholder="Escreva sua mensagem…" aria-label="Sua mensagem" required></textarea><button id="send" type="submit">Enviar</button></form>
+</section>
+</main>
+<footer>Projeto independente • Nexus Intelligence • Modo de teste</footer>
+<script>
+const statusEl=document.getElementById('status'),modeEl=document.getElementById('mode'),messages=document.getElementById('messages'),form=document.getElementById('form'),input=document.getElementById('input'),send=document.getElementById('send');
+function addMessage(text,who,label){const item=document.createElement('div');item.className='msg '+who;const meta=document.createElement('div');meta.className='meta';meta.textContent=label;const body=document.createElement('div');body.textContent=text;item.append(meta,body);messages.append(item);messages.scrollTop=messages.scrollHeight}
+async function checkStatus(){try{const r=await fetch('/v1/status');if(!r.ok)throw Error('status');const d=await r.json();if(d.mode==='demo'){statusEl.textContent='● Demo ativo';modeEl.textContent='Respostas simuladas'}else if(d.mode==='real-model-configured'){statusEl.textContent='● Modelo configurado';modeEl.textContent='Modelo conectado (configurado)'}else{statusEl.textContent='● API online';modeEl.textContent='Modelo ainda não configurado'} }catch(e){statusEl.textContent='API indisponível';modeEl.textContent='Não foi possível conectar'}}
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;addMessage(message,'user','VOCÊ');input.value='';send.disabled=true;send.textContent='…';try{const r=await fetch('/v1/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Falha ao enviar mensagem');addMessage(d.reply,'bot',d.model||'NEXUS')}catch(err){addMessage('Não consegui falar com a API: '+err.message,'bot','ERRO')}finally{send.disabled=false;send.textContent='Enviar';input.focus()}});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+checkStatus();
+</script>
+</body>
+</html>

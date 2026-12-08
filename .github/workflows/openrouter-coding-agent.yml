@@ -105,7 +105,7 @@ jobs:
             echo "A IA não produziu alterações para publicar."
             {
               echo "## Agente OpenRouter"
-              echo "- Repositório: `$TARGET_REPOSITORY`"
+              echo "- Repositório: $TARGET_REPOSITORY"
               echo "- Resultado: nenhuma alteração foi gerada."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -119,8 +119,8 @@ jobs:
 
           {
             echo "## Agente OpenRouter"
-            echo "- Repositório: `$TARGET_REPOSITORY`"
-            echo "- Modelo: `particle-ai/particle-1:free`"
-            echo "- Commit publicado em `main`."
+            echo "- Repositório: $TARGET_REPOSITORY"
+            echo "- Modelo: particle-ai/particle-1:free"
+            echo "- Commit publicado em main."
             echo "- Acompanhe os workflows de build/teste do repositório de destino."
           } >> "$GITHUB_STEP_SUMMARY"

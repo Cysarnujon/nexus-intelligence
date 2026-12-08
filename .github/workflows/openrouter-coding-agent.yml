@@ -1,0 +1,126 @@
+name: OpenRouter Coding Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: "Repositório no formato Cysarnujon/nome-do-repo"
+        required: true
+        type: string
+        default: "Cysarnujon/teclado"
+      task:
+        description: "Descreva a tarefa que a IA deve executar"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openrouter-agent-${{ inputs.repository }}
+  cancel-in-progress: false
+
+jobs:
+  coding-agent:
+    name: Agente de programação (OpenRouter gratuito)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Validar configuração
+        shell: bash
+        env:
+          TARGET_REPOSITORY: ${{ inputs.repository }}
+          TASK: ${{ inputs.task }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AGENT_GITHUB_TOKEN: ${{ secrets.AGENT_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TARGET_REPOSITORY" =~ ^Cysarnujon/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Informe um repositório válido do proprietário Cysarnujon."
+            exit 1
+          fi
+          if [[ -z "${TASK//[[:space:]]/}" ]]; then
+            echo "::error::A tarefa não pode ficar vazia."
+            exit 1
+          fi
+          if [[ -z "$OPENROUTER_API_KEY" ]]; then
+            echo "::error::Adicione o segredo OPENROUTER_API_KEY neste repositório."
+            exit 1
+          fi
+          if [[ -z "$AGENT_GITHUB_TOKEN" ]]; then
+            echo "::error::Adicione o segredo AGENT_GITHUB_TOKEN neste repositório."
+            exit 1
+          fi
+
+      - name: Baixar repositório escolhido
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.repository }}
+          ref: main
+          token: ${{ secrets.AGENT_GITHUB_TOKEN }}
+          path: target
+          persist-credentials: true
+
+      - name: Preparar Python no runner da nuvem
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar Aider
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check aider-chat
+
+      - name: Analisar, editar e publicar alterações
+        working-directory: target
+        shell: bash
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TASK: ${{ inputs.task }}
+          MODEL: openrouter/particle-ai/particle-1:free
+          TARGET_REPOSITORY: ${{ inputs.repository }}
+        run: |
+          set -euo pipefail
+
+          PROMPT="$(cat <<'PROMPT'
+          Você é um agente de engenharia de software trabalhando neste repositório.
+          Primeiro entenda a estrutura, a arquitetura, os padrões e os testes existentes.
+          Execute somente a tarefa descrita pelo usuário, com a menor alteração coerente.
+          Preserve funcionalidades, dados, configurações, identidade visual e compatibilidade existentes.
+          Não apague arquivos ou dados, não exponha segredos e não altere workflows, permissões,
+          assinaturas, chaves, publicação ou infraestrutura sem necessidade direta da tarefa.
+          Não invente testes ou resultados. Se não conseguir validar algo, informe isso claramente.
+          Faça alterações reais nos arquivos do projeto, não apenas sugestões ou documentação,
+          salvo quando a tarefa pedir documentação.
+          PROMPT
+          )"
+          PROMPT+=$'\n\nTAREFA DO USUÁRIO:\n'
+          PROMPT+="$TASK"
+
+          aider --model "$MODEL" --edit-format diff --yes --no-auto-commits --message "$PROMPT"
+
+          git diff --check
+          if [[ -z "$(git status --porcelain)" ]]; then
+            echo "A IA não produziu alterações para publicar."
+            {
+              echo "## Agente OpenRouter"
+              echo "- Repositório: `$TARGET_REPOSITORY`"
+              echo "- Resultado: nenhuma alteração foi gerada."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "AI agent: implement requested task"
+          git push origin HEAD:main
+
+          {
+            echo "## Agente OpenRouter"
+            echo "- Repositório: `$TARGET_REPOSITORY`"
+            echo "- Modelo: `particle-ai/particle-1:free`"
+            echo "- Commit publicado em `main`."
+            echo "- Acompanhe os workflows de build/teste do repositório de destino."
+          } >> "$GITHUB_STEP_SUMMARY"
